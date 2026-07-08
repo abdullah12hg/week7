@@ -1,0 +1,79 @@
+WEEK 7 - TUTORIAL 7 DOCUMENTATION
+FoodExpress Ordering System - Bug Report
+
+STUDENT TASK: Identify bugs in main.py and food_order.py
+
+----------------------------------------
+BUG 1: Missing import / missing function call
+----------------------------------------
+Location: main.py
+Description:
+main.py never imports calculate_total from food_order.py, and the
+"total = ____" line was left incomplete in the template. As a result,
+the total was never actually calculated using the intended function -
+the program had no real link between the two files.
+
+Fix:
+Added "from food_order import calculate_total" at the top of main.py,
+and set "total = calculate_total(price, quantity)" inside main().
+
+
+----------------------------------------
+BUG 2: No input validation (program crashes)
+----------------------------------------
+Location: main.py
+Description:
+price = float(input(...)) and quantity = int(input(...)) will throw an
+unhandled ValueError if the customer types something that isn't a
+number (e.g. "abc"). This matches the complaint that "the ordering
+system sometimes crashes."
+
+Fix:
+Wrapped the input() calls in a try/except ValueError block so the
+program prints a friendly error message ("Invalid input. Price and
+quantity must be numbers.") instead of crashing.
+
+
+----------------------------------------
+BUG 3: No validation of order values (accepts invalid orders)
+----------------------------------------
+Location: food_order.py
+Description:
+The original calculate_total(price, quantity) simply multiplied the
+two values with no checks. This meant negative prices, negative
+quantities, or a quantity/price of 0 would all be accepted as valid
+orders and produce a (meaningless) total. This matches the complaint
+that "the ordering system... accepts invalid orders."
+
+Fix:
+Added validation inside calculate_total():
+  - If price is not a positive number -> return "invalid price"
+  - If quantity is not a positive integer -> return "invalid quantity"
+Only valid, positive values return an actual numeric total
+(price * quantity).
+
+
+----------------------------------------
+BUG 4: Formatting a string as a float
+----------------------------------------
+Location: main.py
+Description:
+Since calculate_total() can now return either a number OR a string
+("invalid price" / "invalid quantity"), printing it directly with
+f"{total:.2f}" would crash if an invalid order was returned, because
+you can't format a string with .2f.
+
+Fix:
+Added a check: if the result is a string, print it as an error message;
+otherwise, format and print it as currency.
+
+
+----------------------------------------
+TESTING (test_food_order.py)
+----------------------------------------
+Ran pytest with 6 test cases covering:
+  - Standard valid orders (20, 30, 100, 10)
+  - Invalid price (negative price)
+  - Invalid quantity (negative quantity)
+
+Result: 6 passed
